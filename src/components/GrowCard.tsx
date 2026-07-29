@@ -107,6 +107,15 @@ export function GrowCard({
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-[var(--muted)]">
             <span>{stageLabel(grow.stage)}</span>
+            {grow.sow_date && (
+              <span>
+                · sow{" "}
+                {new Date(grow.sow_date + "T00:00:00Z").toLocaleDateString(
+                  "en-GB",
+                  { day: "numeric", month: "short", timeZone: "UTC" },
+                )}
+              </span>
+            )}
             {harvest && (
               <span
                 style={{ color: harvest.soon ? "var(--accent)" : undefined }}
