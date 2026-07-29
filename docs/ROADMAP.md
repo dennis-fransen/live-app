@@ -73,18 +73,36 @@ pickles, weeknight dinners — in one place on the kitchen tablet.
   bread Saturday" stays a task; a future optional `recipe_id` on a task
   definition can link the two.
 
-## Phase 4 — Greenhouse / food production
+## Phase 4 — Greenhouse / food production ✅ _shipped (v1)_
 
-The big one. Turns the app into a growing companion.
+The big one. Turns the app into a growing companion. A **Garden** tab, backed by
+migration `0009_garden.sql`.
 
-- **Grows**: a crop planted in a place/season (e.g. "Tomatoes — greenhouse bed 2
-  — 2027")
-- **Seeding & transplant schedule**: when to sow, when to pot on, when to plant
-  out — surfaced as tasks in the same engine
-- **Expected harvest windows**: "ready to harvest soon" surfaced on the tablet
-- **Grow journal / notes**: per-grow observations so we learn year over year
-  ("this variety bolted in the heat — start earlier next time")
-- Season-over-season comparison: carry notes forward when planning next year
+- **Grows**: a first-class crop-in-a-place-in-a-season object (e.g. "Tomato
+  'Sungold' — greenhouse — 2027") with a lifecycle stage
+  (`planned → preparing → sowing → growing → harvesting → done`).
+- **Crop templates + frost-anchored auto-scheduling**: each template encodes its
+  steps as offsets from an anchor (last frost / sow / plant-out / harvest).
+  Creating a grow re-bases those onto the chosen season using the household's
+  frost dates and **spawns the whole sow → pot-on → harden-off → plant-out →
+  feed → harvest schedule as ordinary tasks** (tagged `grow_id`) — so they flow
+  through the existing recurrence engine and appear on Today / Upcoming with a
+  🌱 marker, right next to the household chores. Ten starter templates seeded
+  (tomato, cucumber, lettuce, beans, squash, carrots, strawberry, cauliflower,
+  broccoli, red beets), tuned for the short inland season (Vuku / Verdal); last
+  frost defaults early-May since the heatable greenhouse can bridge a stray
+  night frost.
+- **Expected harvest windows**: computed from days-to-maturity; "ready to
+  harvest soon" surfaced on the grow card.
+- **Grow journal + yields**: per-grow dated entries (note / observation /
+  germination / harvest / issue) with logged yields, plus actual milestone dates
+  (sown → germinated → first harvest) — so "how fast did it germinate?" and "did
+  it work?" become real numbers, year over year.
+- **Supplies as a project**: a grow can link a project (0005) for its seed/
+  compost/netting order — the parts / cost / shopping list, reused as-is.
+
+Still open for a Phase 4.1: editable templates in-app, season-over-season
+comparison view, and carrying a grow's notes forward when planning next year.
 
 ---
 

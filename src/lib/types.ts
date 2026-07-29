@@ -3,6 +3,20 @@ export type ItemScope = "personal" | "group";
 export type RecurrenceType = "none" | "on_completion" | "fixed";
 export type IntervalUnit = "day" | "week" | "month";
 export type OccurrenceStatus = "open" | "done" | "skipped";
+export type GrowStage =
+  | "planned"
+  | "preparing"
+  | "sowing"
+  | "growing"
+  | "harvesting"
+  | "done";
+export type GrowAnchor = "last_frost" | "sow" | "plant_out" | "harvest";
+export type GrowJournalType =
+  | "note"
+  | "observation"
+  | "germination"
+  | "harvest"
+  | "issue";
 
 export interface Household {
   id: string;
@@ -45,6 +59,8 @@ export interface TaskDefinition {
   interval_unit: IntervalUnit | null;
   fixed_rule: FixedRule | null;
   is_active: boolean;
+  grow_id: string | null;
+  grow_stage: GrowStage | null;
 }
 
 export interface FixedRule {
@@ -78,6 +94,8 @@ export interface OccurrenceWithDefinition extends TaskOccurrence {
     | "recurrence_type"
     | "interval_count"
     | "interval_unit"
+    | "grow_id"
+    | "grow_stage"
   >;
 }
 
@@ -162,4 +180,82 @@ export interface RecipeStep {
 export interface RecipeWithDetails extends Recipe {
   ingredients: RecipeIngredient[];
   steps: RecipeStep[];
+}
+
+// --- Garden (greenhouse / food production) -------------------------------
+
+export interface GardenSettings {
+  household_id: string;
+  last_frost_date: string; // YYYY-MM-DD
+  first_fall_frost_date: string; // YYYY-MM-DD
+  updated_at: string;
+}
+
+export interface GrowTemplate {
+  id: string;
+  household_id: string;
+  crop: string;
+  name: string;
+  direct_sow: boolean;
+  sow_offset_days: number | null;
+  plant_out_offset_days: number;
+  days_to_maturity: number;
+  harvest_window_days: number;
+  default_location: string | null;
+  notes: string | null;
+  sort_order: number;
+}
+
+export interface Grow {
+  id: string;
+  household_id: string;
+  crop: string;
+  variety: string | null;
+  location: string | null;
+  season_year: number;
+  template_id: string | null;
+  stage: GrowStage;
+  last_frost_date: string | null;
+  sow_date: string | null;
+  plant_out_date: string | null;
+  expected_harvest_start: string | null;
+  expected_harvest_end: string | null;
+  days_to_maturity: number | null;
+  sown_on: string | null;
+  germinated_on: string | null;
+  first_harvest_on: string | null;
+  notes: string | null;
+  project_id: string | null;
+  is_archived: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface GrowJournalEntry {
+  id: string;
+  household_id: string;
+  grow_id: string;
+  entry_date: string;
+  entry_type: GrowJournalType;
+  body: string | null;
+  yield_amount: number | null;
+  yield_unit: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+// One of a grow's spawned task_definitions plus its occurrences' status, used
+// to show schedule progress on a grow card.
+export interface GrowTaskDefinition {
+  id: string;
+  title: string;
+  grow_stage: GrowStage | null;
+  is_active: boolean;
+  occurrences: { id: string; due_date: string; status: OccurrenceStatus }[];
+}
+
+// A grow with everything the board needs: its journal and its task rollup.
+export interface GrowWithDetails extends Grow {
+  journal: GrowJournalEntry[];
+  tasks: GrowTaskDefinition[];
 }

@@ -12,6 +12,7 @@ type NavHref =
   | "/projects"
   | "/shopping"
   | "/recipes"
+  | "/garden"
   | "/manage";
 
 type NavLink = { href: NavHref; label: string };
@@ -32,6 +33,7 @@ const PRIMARY_NAV: readonly NavLink[] = [
   { href: "/projects", label: "Projects" },
   { href: "/shopping", label: "Shopping" },
   { href: "/recipes", label: "Recipes" },
+  { href: "/garden", label: "Garden" },
   { href: "/manage", label: "Manage" },
 ] as const;
 
