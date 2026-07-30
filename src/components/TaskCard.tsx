@@ -92,6 +92,15 @@ export function TaskCard({
           <span className="truncate text-base font-medium">
             {occ.definition.title}
           </span>
+          {occ.definition.grow_id && (
+            <span
+              className="shrink-0"
+              title="Garden task"
+              aria-label="Garden task"
+            >
+              🌱
+            </span>
+          )}
           {isEvent && (
             <span className="rounded-full bg-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted)]">
               event

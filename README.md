@@ -47,15 +47,15 @@ project — see [`docs/SETUP.md`](docs/SETUP.md) for the full walkthrough.
 ## How it fits together
 
 ```
-src/app/              Routes: /today /upcoming /all /projects /shopping /recipes /manage /login
+src/app/              Routes: /today /upcoming /all /projects /shopping /recipes /garden /manage /login
 src/app/api/[transport]/  MCP server endpoint (/api/mcp) — import recipes via an agent
 src/components/        TaskBoard, TaskCard, ProjectsBoard, ProjectCard, ShoppingList,
-                       RecipesBoard, RecipeCard, forms
+                       RecipesBoard, RecipeCard, GardenBoard, GrowCard, forms
 src/lib/               Supabase clients (server/browser/service), types, date +
-                       board/project/recipe helpers, recipe-import
+                       board/project/recipe/garden helpers, recipe-import
 supabase/migrations/   0001 schema · 0002 recurrence engine · 0003 onboarding
                        0004 realtime + nightly cron · 0005 projects · 0006 shopping list
-                       0007 recipes
+                       0007 recipes · 0008 MCP OAuth · 0009 garden
 ```
 
 The recurrence engine lives in the database (`complete_occurrence` /

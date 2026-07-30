@@ -3,7 +3,7 @@ import type { OccurrenceWithDefinition } from "@/lib/types";
 
 export const OCCURRENCE_SELECT =
   "id,household_id,definition_id,due_date,status,assignee_id,notes,completed_at,completed_by," +
-  "definition:task_definitions(title,notes,kind,completable,scope,owner_member_id,category_id,recurrence_type,interval_count,interval_unit)";
+  "definition:task_definitions(title,notes,kind,completable,scope,owner_member_id,category_id,recurrence_type,interval_count,interval_unit,grow_id,grow_stage)";
 
 // All open occurrences for a household. Views filter this small set client-side.
 export async function fetchOpenOccurrences(
