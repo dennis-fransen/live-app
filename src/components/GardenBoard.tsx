@@ -235,9 +235,16 @@ function NewGrowForm({
   const [year, setYear] = useState(String(defaultYear));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const blank = templateId === "__blank__";
   const [blankCrop, setBlankCrop] = useState("");
+
+  // Succession sowing: several staggered batches of the same template.
+  const [succession, setSuccession] = useState(false);
+  const [intervalWeeks, setIntervalWeeks] = useState("3");
+  const [batches, setBatches] = useState("4");
+  const canSuccession = !!templateId && !blank;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -270,16 +277,43 @@ function NewGrowForm({
         setError("Pick a crop template (or a blank grow).");
         return;
       }
-      const { error } = await supabase.rpc("create_grow_from_template", {
-        p_template: templateId,
-        p_season_year: seasonYear,
-        p_variety: variety.trim() || null,
-        p_location: location.trim() || null,
-      });
-      setBusy(false);
-      if (error) {
-        setError(error.message);
-        return;
+      if (succession) {
+        const intervalDays = Math.round(
+          Math.max(1, Number(intervalWeeks) || 3) * 7,
+        );
+        const nBatches = Math.max(1, Math.floor(Number(batches) || 1));
+        const { data, error } = await supabase.rpc("create_succession_grows", {
+          p_template: templateId,
+          p_season_year: seasonYear,
+          p_variety: variety.trim() || null,
+          p_location: location.trim() || null,
+          p_interval_days: intervalDays,
+          p_batches: nBatches,
+        });
+        setBusy(false);
+        if (error) {
+          setError(error.message);
+          return;
+        }
+        const made = Number(data ?? 0);
+        setNotice(
+          made < nBatches
+            ? `Created ${made} batch${made === 1 ? "" : "es"} — the rest would sow after the fall frost, so they were skipped.`
+            : `Created ${made} succession batch${made === 1 ? "" : "es"}.`,
+        );
+      } else {
+        const { error } = await supabase.rpc("create_grow_from_template", {
+          p_template: templateId,
+          p_season_year: seasonYear,
+          p_variety: variety.trim() || null,
+          p_location: location.trim() || null,
+        });
+        setBusy(false);
+        if (error) {
+          setError(error.message);
+          return;
+        }
+        setNotice(null);
       }
     }
 
@@ -287,18 +321,25 @@ function NewGrowForm({
     setBlankCrop("");
     setVariety("");
     setLocation("");
+    setSuccession(false);
     setOpen(false);
     onCreated();
   }
 
   if (!open) {
     return (
-      <button
-        onClick={() => setOpen(true)}
-        className="rounded-2xl bg-[var(--accent)] px-4 py-3 font-medium text-white"
-      >
-        ＋ New grow
-      </button>
+      <div className="flex flex-col gap-2">
+        <button
+          onClick={() => {
+            setNotice(null);
+            setOpen(true);
+          }}
+          className="self-start rounded-2xl bg-[var(--accent)] px-4 py-3 font-medium text-white"
+        >
+          ＋ New grow
+        </button>
+        {notice && <p className="px-1 text-sm text-[var(--muted)]">{notice}</p>}
+      </div>
     );
   }
 
@@ -368,10 +409,53 @@ function NewGrowForm({
         />
       </label>
 
+      {canSuccession && (
+        <div className="flex flex-col gap-2 rounded-xl border border-[var(--border)] p-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={succession}
+              onChange={(e) => setSuccession(e.target.checked)}
+              className="h-5 w-5 accent-[var(--accent)]"
+            />
+            <span className="font-medium">
+              Succession sow — stagger several batches
+            </span>
+          </label>
+          {succession && (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 text-xs text-[var(--muted)]">
+                Every … weeks
+                <input
+                  className={field}
+                  type="number"
+                  min={1}
+                  step="1"
+                  value={intervalWeeks}
+                  onChange={(e) => setIntervalWeeks(e.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-[var(--muted)]">
+                Number of batches
+                <input
+                  className={field}
+                  type="number"
+                  min={1}
+                  step="1"
+                  value={batches}
+                  onChange={(e) => setBatches(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+        </div>
+      )}
+
       {!blank && templateId && (
         <p className="text-xs text-[var(--muted)]">
-          Creating this grow spawns its full sow → plant-out → harvest schedule as
-          garden tasks, dated from your frost settings.
+          {succession
+            ? "Each batch spawns its own full schedule, shifted later by the interval. Batches that would sow after the fall frost are skipped automatically."
+            : "Creating this grow spawns its full sow → plant-out → harvest schedule as garden tasks, dated from your frost settings."}
         </p>
       )}
       {error && <p className="text-sm text-[var(--overdue)]">{error}</p>}
@@ -382,7 +466,11 @@ function NewGrowForm({
           disabled={busy}
           className="rounded-2xl bg-[var(--accent)] px-4 py-3 font-medium text-white disabled:opacity-50"
         >
-          {busy ? "Creating…" : "Create grow"}
+          {busy
+            ? "Creating…"
+            : canSuccession && succession
+              ? "Create batches"
+              : "Create grow"}
         </button>
         <button
           type="button"

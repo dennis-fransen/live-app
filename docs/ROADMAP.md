@@ -101,6 +101,12 @@ migration `0009_garden.sql`.
 - **Supplies as a project**: a grow can link a project (0005) for its seed/
   compost/netting order — the parts / cost / shopping list, reused as-is.
 
+**Succession sowing** (0010): cut-and-come-again crops can be stamped out as
+several staggered batches of one template — each the same schedule shifted later
+by the chosen interval (e.g. lettuce every 3 weeks). Batches that would sow after
+the fall frost are skipped automatically. Shares one code path with the
+single-grow RPC, so the two can't drift.
+
 Still open for a Phase 4.1: editable templates in-app, season-over-season
 comparison view, and carrying a grow's notes forward when planning next year.
 
